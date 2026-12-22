@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta & Sorpresa · Día 22</title>
+  <style>
+    :root {
+      --bg-crema: #faf4ef;
+      --card-bg: #fffcf9;
+      --rosa-viejo: #b88487;
+      --rosa-viejo-oscuro: #966468;
+      --rosa-suave: #f2e4e4;
+      --texto: #3d3132;
+      --texto-suave: #756163;
+      --borde: #e7d8d6;
+      --exito: #5e8268;
+      --error: #b35a5a;
+      --sombra: 0 14px 36px rgba(150, 100, 104, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(160deg, var(--bg-crema) 0%, #f1e3df 100%);
+      color: var(--texto);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border-radius: 28px;
+      border: 1px solid var(--borde);
+      box-shadow: var(--sombra);
+      overflow: hidden;
+      position: relative;
+      padding: 26px 22px 28px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .progress-dot {
+      height: 5px;
+      flex: 1;
+      border-radius: 99px;
+      background: var(--borde);
+      transition: background 0.45s ease, transform 0.3s ease;
+    }
+
+    .progress-dot.active {
+      background: var(--rosa-viejo);
+    }
+
+    .audio-btn {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid var(--borde);
+      background: var(--rosa-suave);
+      color: var(--rosa-viejo-oscuro);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .audio-btn:hover {
+      background: #e9d6d6;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--rosa-viejo-oscuro);
+      background: var(--rosa-suave);
+      padding: 6px 12px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+
+    h1, h2 {
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--texto);
+      margin-bottom: 10px;
+    }
+
+    h1 { font-size: 25px; }
+    h2 { font-size: 19.5px; }
+
+    p {
+      font-size: 15px;
+      line-height: 1.58;
+      color: var(--texto-suave);
+      margin-bottom: 15px;
+    }
+
+    .envelope-box {
+      background: linear-gradient(145deg, #f7ece9, #efe0de);
+      border: 1.5px solid var(--borde);
+      border-radius: 22px;
+      padding: 28px 20px;
+      text-align: center;
+      margin: 12px 0 18px;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .envelope-seal {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--rosa-viejo);
+      color: #fff;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(150, 100, 104, 0.25);
+    }
+
+    .letter-paper {
+      display: none;
+      background: #fffdfb;
+      border: 1px solid var(--borde);
+      border-left: 4px solid var(--rosa-viejo);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin: 12px 0 18px;
+    }
+
+    .letter-paper.open {
+      display: block;
+      animation: blurReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .letter-sign {
+      margin-top: 10px;
+      margin-bottom: 0;
+      font-weight: 600;
+      color: var(--rosa-viejo-oscuro);
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--rosa-suave);
+      border: 1px solid var(--borde);
+      margin: 14px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--rosa-viejo-oscuro);
+      font-size: 13px;
+      text-align: center;
+      animation: blurReveal 0.55s ease forwards;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid var(--borde);
+      background: #fff;
+      color: var(--texto);
+      font-size: 14.5px;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--rosa-viejo);
+      background: var(--rosa-suave);
+      transform: translateY(-1px);
+    }
+
+    .option-btn.selected-ok {
+      border-color: var(--exito);
+      background: #eef5f0;
+      color: #2f4d37;
+      font-weight: 600;
+    }
+
+    .option-btn.selected-bad {
+      border-color: var(--error);
+      background: #faeeee;
+      color: #7d3636;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid var(--borde);
+      background: #fff;
+      color: var(--texto);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--rosa-viejo);
+      box-shadow: 0 0 0 3px rgba(184, 132, 135, 0.16);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      background: var(--rosa-viejo);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.15s ease;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover {
+      background: var(--rosa-viejo-oscuro);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: none;
+      color: var(--rosa-viejo-oscuro);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 0;
+      margin-bottom: 8px;
+      text-decoration: underline;
+    }
+
+    .hint-box {
+      display: none;
+      font-size: 13.5px;
+      color: var(--rosa-viejo-oscuro);
+      background: var(--rosa-suave);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      animation: blurReveal 0.35s ease forwards;
+    }
+
+    .feedback {
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 11px 13px;
+      border-radius: 12px;
+      margin: 10px 0 12px;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: #eef5f0;
+      color: #2f4d37;
+      border: 1px solid #cfe0d4;
+      animation: blurReveal 0.4s ease forwards;
+    }
+
+    .feedback.bad {
+      display: block;
+      background: #faeeee;
+      color: #7d3636;
+      border: 1px solid #ebd0d0;
+      animation: blurReveal 0.35s ease forwards;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: blurReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .details-box {
+      background: var(--rosa-suave);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 14px 0 16px;
+      border: 1px solid var(--borde);
+      animation: blurReveal 0.65s ease forwards;
+    }
+
+    .details-box p {
+      margin-bottom: 6px;
+      color: var(--texto);
+      font-size: 14px;
+    }
+
+    .details-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .small-note {
+      font-size: 12.5px;
+      text-align: center;
+      color: var(--texto-suave);
+      margin-top: 12px;
+      margin-bottom: 0;
+    }
+
+    @keyframes blurReveal {
+      0% {
+        opacity: 0;
+        filter: blur(8px);
+        transform: translateY(10px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .confetti {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      top: -10px;
+      border-radius: 2px;
+      z-index: 999;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-container">
+    <div class="top-bar">
+      <div class="progress-bar" id="progressBar"></div>
+      <button
+        type="button"
+        class="audio-btn"
+        id="audioToggleBtn"
+        aria-label="Silenciar o activar música"
+        title="Silenciar o activar música"
+        onclick="toggleMute()"
+      >
+        🔊
+      </button>
+    </div>
+
+    <section class="screen active" id="screen-letter">
+      <span class="tag">Calendario de Adviento · Día 22</span>
+
+      <div class="envelope-box" id="envelopeBox">
+        <div class="envelope-seal">✉️</div>
+        <h1>Tienes una carta para hoy</h1>
+        <p>
+          Antes de que aparezcan las pistas y la sorpresa, toca abrirla con calma.
+        </p>
+        <button class="btn-primary" onclick="openLetter()">Abrir carta</button>
+      </div>
+
+      <article class="letter-paper" id="letterPaper">
+        <h2>Para ti, mi amor</h2>
+        <p>
+          Hoy quise hacerte este recorrido distinto. Primero te dejo esta carta y, apenas avances,
+          van a ir saliendo unas pistas y preguntas sobre nuestra historia, nuestras risas y todo
+          lo que somos.
+        </p>
+        <p>
+          Cuando completes las 4 pistas, se va a revelar lo que te tengo preparado para los dos.
+        </p>
+        <p class="letter-sign">Con todo mi cariño, José ❤️</p>
+        <div class="photo-frame" id="photo-intro"></div>
+        <button class="btn-primary" onclick="goToStep(0)">Ver la primera pista</button>
+      </article>
+    </section>
+
+    <section class="screen" id="screen-quiz">
+      <span class="tag" id="stepTag">Pista 1 de 4</span>
+      <h2 id="questionTitle"></h2>
+      <div class="photo-frame" id="questionPhoto"></div>
+
+      <div id="questionBody"></div>
+
+      <button class="btn-secondary" id="hintToggle" style="display:none;" onclick="toggleHint()">
+        Ver pista
+      </button>
+      <div class="hint-box" id="hintBox"></div>
+
+      <div class="feedback" id="feedbackBox"></div>
+
+      <button class="btn-primary" id="nextBtn" style="display:none;" onclick="nextStep()">
+        Siguiente pista
+      </button>
+    </section>
+
+    <section class="screen" id="screen-final">
+      <span class="tag">Sorpresa desbloqueada</span>
+      <h1>¡Nos vamos a Altitud, Galipán!</h1>
+      <p>
+        Después de tantas historias, del <em>“soy José de Tinder”</em>, del chiste de Rawayana,
+        de nuestras fechas y de ser un equipazo con nuestros dos bebés… este regalo es solo para
+        nosotros dos.
+      </p>
+
+      <div class="photo-frame" id="photo-final"></div>
+
+      <div class="details-box">
+        <p><strong>📍 Lugar:</strong> Altitud, Galipán</p>
+        <p><strong>💑 Plan:</strong> Cita sin niños, solo tú y yo</p>
+        <p><strong>📅 Fecha:</strong> Abierta, para coordinarla juntos cuando nos venga mejor</p>
+      </div>
+
+      <button class="btn-primary" id="acceptBtn" onclick="celebrate()">
+        ¡Acepto la cita!
+      </button>
+      <p class="small-note" id="captureNote">
+        Hazle una captura a esta pantalla para guardarla como tu vale oficial. ❤️
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const CONFIG_FOTOS = {
+      portada: "",
+      p1: "",
+      p2: "",
+      p3: "",
+      p4: "",
+      final: ""
+    };
+
+    const CONFIG_AUDIOS = {
+      carta: "",   // ej: "audio-carta.mp3"
+      p1: "",      // ej: "pista1.mp3"
+      p2: "",      // ej: "rawayana.mp3"
+      p3: "",      // ej: "equipo.mp3"
+      p4: "",      // ej: "aniversario.mp3"
+      final: ""    // ej: "altitud-galipan.mp3"
+    };
+
+    const STEPS = [
+      {
+        type: "multiple",
+        tag: "Pista 1 de 4 · El inicio",
+        photoKey: "p1",
+        photoLabel: "Aquí va su foto 1 (inicios / risas)",
+        question: "Cuando estábamos empezando a hablar tras conocernos en una app de citas y te escribí por WhatsApp —donde todo el mundo desconfía de mensajes raros—, ¿cuál fue mi presentación estrella?",
+        options: [
+          'A) "Hola, soy un príncipe nigeriano"',
+          'B) "Hola, soy José de Tinder"',
+          'C) "Hola, vengo a venderte un seguro"'
+        ],
+        correctIndex: 1,
+        okMessage: "¡Exacto! Qué risa acordarnos de eso, rompiendo el hielo con toda la confianza del mundo.",
+        badMessage: "¡Casi! Piensa en la presentación más directa anti-estafa que te mandé."
+      },
+      {
+        type: "text",
+        tag: "Pista 2 de 4 · Feriado nacional",
+        photoKey: "p2",
+        photoLabel: "Aquí va su foto 2 (momento divertido)",
+        question: "Completa la frase según nuestra broma favorita: “El 24/07 es tu día… y debería ser feriado el día que tus padres se ________”.",
+        placeholder: "Escribe la palabra aquí…",
+        hint: "🎵 Pista: suena a cierta canción de Rawayana…",
+        accepted: ["comieron", "se comieron", "conocieron", "se conocieron"],
+        okMessage: "¡Exacto! Decretado feriado nacional. Y menos mal que pasó, porque si no, no existías tú ni el 24/07.",
+        badMessage: "Mmm, no es esa. ¡Dale a la pista de Rawayana!"
+      },
+      {
+        type: "multiple",
+        tag: "Pista 3 de 4 · Nuestro equipo",
+        photoKey: "p3",
+        photoLabel: "Aquí va su foto 3 (ustedes / familia)",
+        question: "Nuestra primera cita cayó en un Día del Padre —algo curioso y con mucho sentido para nosotros, que hoy buscamos darles lo mejor a nuestros bebés—. ¿Qué es lo más valioso de lo que construimos hoy?",
+        options: [
+          "A) Que somos un equipo que se apoya y cuida a nuestros hijos con amor",
+          "B) Que nunca nos cansamos de hacer chistes malos",
+          "C) Que siempre tenemos todo resuelto sin despeinarnos"
+        ],
+        correctIndex: 0,
+        okMessage: "Totalmente. A pesar de todo, hoy somos un equipazo presente para nuestros bebés.",
+        badMessage: "Bueno, un poco también… pero escoge la que va más directo al corazón."
+      },
+      {
+        type: "text",
+        tag: "Pista 4 de 4 · Nuestra fecha",
+        photoKey: "p4",
+        photoLabel: "Aquí va su foto 4 (cómplice de ustedes dos)",
+        question: "Justo un día antes de tu cumpleaños (24/07), en formato DD/MM, ¿cuál es nuestra fecha clave?",
+        placeholder: "Ej: DD/MM",
+        hint: "Es el día anterior al 24/07…",
+        accepted: ["23/07", "23-07", "23/7", "23-7"],
+        okMessage: "¡Clavado! 23/07, una fecha que marca nuestra historia y abre la puerta a nuestra cita.",
+        badMessage: "Revisa el formato (DD/MM) y acuérdate que es un día antes del 24/07."
+      }
+    ];
+
+    const bgAudio = new Audio();
+    bgAudio.loop = true;
+    bgAudio.volume = 0.45;
+    let isMuted = false;
+
+    function syncAudioButton() {
+      const btn = document.getElementById("audioToggleBtn");
+      if (!btn) return;
+      btn.textContent = isMuted ? "🔇" : "🔊";
+      btn.setAttribute("aria-pressed", String(isMuted));
+    }
+
+    function playTrack(key) {
+      const src = CONFIG_AUDIOS[key];
+      if (!src) return;
+      if (bgAudio.getAttribute("data-key") === key && !bgAudio.paused) return;
+      bgAudio.setAttribute("data-key", key);
+      bgAudio.src = src;
+      bgAudio.currentTime = 0;
+      bgAudio.muted = isMuted;
+      if (!isMuted) {
+        bgAudio.play().catch(() => {});
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      bgAudio.muted = isMuted;
+      syncAudioButton();
+      if (!isMuted && bgAudio.src) {
+        bgAudio.play().catch(() => {});
+      }
+    }
+
+    let currentStep = -1;
+
+    function openLetter() {
+      document.getElementById("envelopeBox").style.display = "none";
+      const paper = document.getElementById("letterPaper");
+      paper.classList.add("open");
+      renderPhoto("photo-intro", "portada", "Foto dentro de la carta (opcional)");
+      playTrack("carta");
+    }
+
+    function normalize(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function renderPhoto(containerId, photoKey, fallbackText) {
+      const box = document.getElementById(containerId);
+      const src = CONFIG_FOTOS[photoKey];
+      if (src) {
+        box.innerHTML = `<img src="${src}" alt="${fallbackText}" />`;
+      } else {
+        box.innerHTML = `<span>${fallbackText}</span>`;
+      }
+    }
+
+    function updateProgress() {
+      const bar = document.getElementById("progressBar");
+      bar.innerHTML = "";
+      const total = STEPS.length;
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement("div");
+        dot.className = "progress-dot" + (i <= currentStep ? " active" : "");
+        bar.appendChild(dot);
+      }
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById(id);
+      void target.offsetWidth;
+      target.classList.add("active");
+    }
+
+    function goToStep(index) {
+      currentStep = index;
+      updateProgress();
+
+      if (currentStep >= STEPS.length) {
+        renderPhoto("photo-final", "final", "Aquí va su foto en Galipán");
+        showScreen("screen-final");
+        playTrack("final");
+        celebrate();
+        return;
+      }
+
+      playTrack("p" + (currentStep + 1));
+
+      const step = STEPS[currentStep];
+      document.getElementById("stepTag").textContent = step.tag;
+      document.getElementById("questionTitle").textContent = step.question;
+      renderPhoto("questionPhoto", step.photoKey, step.photoLabel);
+
+      const body = document.getElementById("questionBody");
+      const feedback = document.getElementById("feedbackBox");
+      const nextBtn = document.getElementById("nextBtn");
+      const hintToggle = document.getElementById("hintToggle");
+      const hintBox = document.getElementById("hintBox");
+
+      body.innerHTML = "";
+      feedback.className = "feedback";
+      feedback.style.display = "none";
+      nextBtn.style.display = "none";
+      hintBox.style.display = "none";
+
+      if (step.hint) {
+        hintToggle.style.display = "inline-block";
+        hintBox.textContent = step.hint;
+      } else {
+        hintToggle.style.display = "none";
+      }
+
+      if (step.type === "multiple") {
+        const list = document.createElement("div");
+        list.className = "options-list";
+        step.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.onclick = () => checkMultiple(idx, btn, list, step);
+          list.appendChild(btn);
+        });
+        body.appendChild(list);
+      } else {
+        const group = document.createElement("div");
+        group.className = "input-group";
+        group.innerHTML = `
+          <input type="text" id="textAnswer" placeholder="${step.placeholder}" />
+          <button class="btn-primary" onclick="checkText()">Comprobar pista</button>
+        `;
+        body.appendChild(group);
+        const input = document.getElementById("textAnswer");
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") checkText();
+        });
+      }
+
+      showScreen("screen-quiz");
+    }
+
+    function toggleHint() {
+      const box = document.getElementById("hintBox");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function checkMultiple(idx, btn, list, step) {
+      const feedback = document.getElementById("feedbackBox");
+      const nextBtn = document.getElementById("nextBtn");
+      list.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected-bad", "selected-ok"));
+
+      if (idx === step.correctIndex) {
+        btn.classList.add("selected-ok");
+        feedback.textContent = step.okMessage;
+        feedback.className = "feedback ok";
+        feedback.style.display = "block";
+        nextBtn.style.display = "block";
+        nextBtn.textContent = currentStep === STEPS.length - 1 ? "Ver mi sorpresa" : "Siguiente pista";
+      } else {
+        btn.classList.add("selected-bad");
+        feedback.textContent = step.badMessage;
+        feedback.className = "feedback bad";
+        feedback.style.display = "block";
+      }
+    }
+
+    function checkText() {
+      const step = STEPS[currentStep];
+      const val = normalize(document.getElementById("textAnswer").value);
+      const feedback = document.getElementById("feedbackBox");
+      const nextBtn = document.getElementById("nextBtn");
+
+      const isOk = step.accepted.some(ans => val === normalize(ans) || val.includes(normalize(ans)));
+
+      if (isOk) {
+        feedback.textContent = step.okMessage;
+        feedback.className = "feedback ok";
+        feedback.style.display = "block";
+        nextBtn.style.display = "block";
+        nextBtn.textContent = currentStep === STEPS.length - 1 ? "Ver mi sorpresa" : "Siguiente pista";
+      } else {
+        feedback.textContent = step.badMessage;
+        feedback.className = "feedback bad";
+        feedback.style.display = "block";
+      }
+    }
+
+    function nextStep() {
+      goToStep(currentStep + 1);
+    }
+
+    function celebrate() {
+      const btn = document.getElementById("acceptBtn");
+      if (btn) btn.textContent = "¡Cita aceptada! Nos vemos en Altitud ❤️";
+      const colors = ["#b88487", "#e8c5c7", "#d4b483", "#f2e4e4", "#966468"];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (Math.random() * 2 + 2.2) + "s";
+        piece.style.animationDelay = (Math.random() * 0.4) + "s";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4600);
+      }
+    }
+
+    syncAudioButton();
+    updateProgress();
+  </script>
+</body>
+</html>
